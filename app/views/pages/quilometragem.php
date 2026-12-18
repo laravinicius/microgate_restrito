@@ -38,26 +38,25 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quilometragem | Microgate IT Solutions</title>
     <link rel="shortcut icon" href="<?= htmlspecialchars(asset_url('img/ico.ico')) ?>" type="image/x-icon">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css')) ?>">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css', true)) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css', true)) ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="<?= htmlspecialchars(asset_url('js/app-routes.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/theme.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/components.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset_url('js/theme.js', true)) ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/components.js', true)) ?>" defer></script>
     <?php require APP_ROOT . '/components/google-analytics.php'; ?>
 </head>
 
 <body>
-    <div class="boxed-layout">
-        <div class="content-wrapper min-h-screen flex flex-col">
-            <div id="header-placeholder"></div>
+    <div class="content-wrapper">
+            <?php require APP_ROOT . '/components/app_shell.php'; ?>
 
-            <main class="flex-1 pt-24 md:pt-52 pb-24">
+            <main class="page-main">
                 <div class="max-w-lg mx-auto px-4">
 
                     <div class="mb-8">
                         <div class="mb-4">
-                            <a href="<?= htmlspecialchars(route_url('escala.php')) ?>" class="bg-gray-600 hover:bg-gray-700 border-2 border-gray-500 text-white font-semibold py-2 px-4 rounded-lg transition inline-flex items-center gap-2 text-sm">
+                            <a href="<?= htmlspecialchars(route_url('escala.php')) ?>" class="btn-back">
                                 <i data-lucide="arrow-left" class="w-4 h-4"></i>
                                 Voltar para Escala
                             </a>
@@ -198,7 +197,6 @@ if (empty($_SESSION['csrf_token'])) {
 
                 </div>
             </main>
-        </div>
     </div>
 
     <div id="toast"></div>

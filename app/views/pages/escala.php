@@ -25,19 +25,18 @@ $canAccessFuel = hasFuelAccess();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Escala Técnica | Microgate IT Solutions</title>
     <link rel="shortcut icon" href="<?= htmlspecialchars(asset_url('img/ico.ico')) ?>" type="image/x-icon">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css')) ?>">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css', true)) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css', true)) ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="<?= htmlspecialchars(asset_url('js/app-routes.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/theme.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/components.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset_url('js/theme.js', true)) ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/components.js', true)) ?>" defer></script>
     <?php require APP_ROOT . '/components/google-analytics.php'; ?>
 </head>
 
 <body>
-    <div class="boxed-layout">
-        <div class="content-wrapper min-h-screen flex flex-col">
-            <div id="header-placeholder"></div>
+    <div class="content-wrapper">
+            <?php require APP_ROOT . '/components/app_shell.php'; ?>
             
             <main class="page-main flex-1">
                 <div class="max-w-site mx-auto px-4">
@@ -108,7 +107,6 @@ $canAccessFuel = hasFuelAccess();
 
                 </div>
             </main>
-        </div>
     </div>
 
     <script>
@@ -123,7 +121,7 @@ $canAccessFuel = hasFuelAccess();
             }
         });
     </script>
-    <script src="<?= htmlspecialchars(asset_url('js/escala.js')) ?>?v=<?= time() ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/escala.js', true)) ?>"></script>
 </body>
 
 </html>

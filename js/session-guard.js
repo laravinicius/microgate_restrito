@@ -27,6 +27,7 @@
 
     // Páginas que não devem disparar o redirect (o usuário já está saindo)
     var isPublicPage = (
+        window.location.pathname === '/' ||
         window.location.pathname.indexOf('login.php') !== -1 ||
         window.location.pathname.indexOf('forgot_password') !== -1
     );

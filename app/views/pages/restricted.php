@@ -28,19 +28,18 @@ if (empty($_SESSION['csrf_token'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Painel | Microgate IT Solutions</title>
     <link rel="shortcut icon" href="<?= htmlspecialchars(asset_url('img/ico.ico')) ?>" type="image/x-icon">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css')) ?>">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css', true)) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css', true)) ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="<?= htmlspecialchars(asset_url('js/app-routes.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/theme.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/components.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset_url('js/theme.js', true)) ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/components.js', true)) ?>" defer></script>
     <?php require APP_ROOT . '/components/google-analytics.php'; ?>
 </head>
 
 <body>
-    <div class="boxed-layout">
-        <div class="content-wrapper min-h-screen flex flex-col">
-            <div id="header-placeholder"></div>
+    <div class="content-wrapper">
+            <?php require APP_ROOT . '/components/app_shell.php'; ?>
 
             <main class="page-main flex-1">
                 <div class="max-w-site mx-auto px-4">
@@ -53,7 +52,7 @@ if (empty($_SESSION['csrf_token'])) {
                     ?>
 
                     <!-- Cards de navegação rápida -->
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                    <div class="dashboard-shortcuts">
 
                         <a href="<?= htmlspecialchars(route_url('km_report.php')) ?>" class="nav-card">
                             <div class="flex items-center gap-3 min-w-0">
@@ -88,7 +87,7 @@ if (empty($_SESSION['csrf_token'])) {
                                     <i data-lucide="map-pinned" class="w-6 h-6 md:w-5 md:h-5 text-emerald-400"></i>
                                 </div>
                                 <div class="min-w-0">
-                                    <p class="text-white font-semibold text-base md:text-sm truncate">Teste Localizacao</p>
+                                    <p class="text-white font-semibold text-base md:text-sm truncate">Teste Localização</p>
                                     <p class="text-gray-400 text-xs hidden md:block">GPS no navegador</p>
                                 </div>
                             </div>
@@ -127,40 +126,43 @@ if (empty($_SESSION['csrf_token'])) {
                     </div>
 
                     <!-- Calendário de escalas -->
-                    <div class="theme-zone-calendar bg-brand-dark border border-white/10 rounded-xl overflow-visible">
+                    <div class="dashboard-calendar bg-brand-dark border border-white/10 rounded-xl">
 
                         <!-- Header do calendário -->
-                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 px-4 md:px-6 py-4 border-b border-white/10">
+                        <div class="dashboard-calendar-heading border-b border-white/10">
                             <div>
-                                <h2 class="text-white font-bold text-2xl md:text-xl flex items-center gap-2">
-                                    <i data-lucide="calendar-days" class="w-6 h-6 md:w-5 md:h-5 text-gray-400"></i>
+                                <h2 class="dashboard-calendar-title">
                                     Escala de Técnicos
                                 </h2>
                                 <p class="text-gray-400 text-sm md:text-xs mt-1">Clique em um dia para ver quem está disponível</p>
                             </div>
-                            <div class="flex items-center gap-3 text-sm md:text-xs">
+                            <div class="calendar-legend">
                                 <span class="flex items-center gap-1.5">
                                     <span class="legend-swatch legend-swatch--green"></span>
-                                    <span class="legend-label--green">Trabalhando</span>
+                                    <span>Trabalhando</span>
                                 </span>
                                 <span class="flex items-center gap-1.5">
                                     <span class="legend-swatch legend-swatch--blue"></span>
-                                    <span class="legend-label--blue">Sem agenda</span>
+                                    <span>Sem agenda</span>
                                 </span>
                                 <span class="flex items-center gap-1.5">
                                     <span class="legend-swatch legend-swatch--orange"></span>
-                                    <span class="legend-label--orange">Férias</span>
+                                    <span>Férias</span>
+                                </span>
+                                <span class="flex items-center gap-1.5">
+                                    <span class="legend-swatch legend-swatch--red"></span>
+                                    <span>Feriado</span>
                                 </span>
                             </div>
                         </div>
 
                         <!-- Abas de meses -->
-                        <div class="px-4 md:px-6 pt-4 pb-3 border-b border-white/10">
+                        <div class="dashboard-calendar-controls">
                             <div id="month-tab-wrap" class="flex gap-2 overflow-x-auto flex-wrap"></div>
                         </div>
 
                         <!-- Corpo do calendário -->
-                        <div class="p-3 md:p-6">
+                        <div class="dashboard-calendar-body">
                             <div id="calendar-wrap"></div>
                         </div>
 
@@ -168,14 +170,13 @@ if (empty($_SESSION['csrf_token'])) {
 
                 </div>
             </main>
-        </div>
     </div>
 
     <script>
         window.IS_ADMIN   = <?= $isAdmin ? 'true' : 'false' ?>;
         window.CSRF_TOKEN = <?= json_encode($_SESSION['csrf_token'] ?? '') ?>;
     </script>
-    <script src="<?= htmlspecialchars(asset_url('js/escala-admin.js')) ?>?v=<?= time() ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/escala-admin.js', true)) ?>"></script>
 </body>
 
 </html>

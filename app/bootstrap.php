@@ -12,11 +12,6 @@ if (!defined('APP_ROOT')) {
 const SESSION_INACTIVITY_TIMEOUT = 1800;
 
 if (session_status() === PHP_SESSION_NONE) {
-    $isHttps = (
-        (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || ((int)($_SERVER['SERVER_PORT'] ?? 0) === 443)
-    );
-
     // O cookie de sessão não deve ter lifetime fixo longo.
     // A validade real é controlada pela verificação de inatividade abaixo.
     // lifetime=0 faz o cookie expirar ao fechar o navegador (session cookie).
@@ -26,7 +21,9 @@ if (session_status() === PHP_SESSION_NONE) {
         'lifetime' => 0,        // ← cookie some ao fechar o navegador
         'path'     => '/',
         'domain'   => '',
-        'secure'   => $isHttps,
+        // Produção usa HTTPS no proxy; o transporte interno HTTP não altera o cookie.
+        // Não confiar em X-Forwarded-Proto enviado pelo cliente.
+        'secure'   => true,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);

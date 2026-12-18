@@ -43,11 +43,11 @@ $tech_name = htmlspecialchars($user['full_name'] ?: $user['username']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agenda de <?= $tech_name ?></title>
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css')) ?>">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/output.css', true)) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset_url('css/style.css', true)) ?>">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="<?= htmlspecialchars(asset_url('js/app-routes.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(asset_url('js/theme.js')) ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/theme.js', true)) ?>"></script>
 </head>
 <body class="agenda-embed-page">
     <div class="agenda-page-shell theme-zone-calendar">
@@ -63,6 +63,6 @@ $tech_name = htmlspecialchars($user['full_name'] ?: $user['username']);
         window.ADMIN_EDIT_MODE = <?= $canEdit ? 'true' : 'false' ?>;
         window.CSRF_TOKEN      = <?= json_encode($_SESSION['csrf_token']) ?>;
     </script>
-    <script src="<?= htmlspecialchars(asset_url('js/escala-abas.js')) ?>?v=<?= time() ?>"></script>
+    <script src="<?= htmlspecialchars(asset_url('js/escala-abas.js', true)) ?>"></script>
 </body>
 </html>

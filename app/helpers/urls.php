@@ -16,9 +16,16 @@ function route_url(string $path = ''): string
     return normalize_path_segment($path);
 }
 
-function asset_url(string $path): string
+function asset_url(string $path, bool $versioned = false): string
 {
-    return normalize_path_segment($path);
+    $url = normalize_path_segment($path);
+    if (!$versioned) {
+        return $url;
+    }
+
+    $file = dirname(__DIR__, 2) . $url;
+    $version = is_file($file) ? filemtime($file) : false;
+    return $version === false ? $url : $url . '?v=' . $version;
 }
 
 function action_url(string $path): string

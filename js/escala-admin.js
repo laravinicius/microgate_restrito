@@ -35,12 +35,10 @@
         return div;
     })();
 
-    months.forEach((m, idx) => {
+    months.forEach(m => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = idx === 0
-            ? 'px-4 py-2 rounded-lg bg-white/15 border border-white/20 text-white font-semibold whitespace-nowrap text-sm md:text-xs transition'
-            : 'px-4 py-2 rounded-lg bg-white/5 border border-white/5 text-gray-400 hover:bg-white/10 hover:text-white font-medium whitespace-nowrap text-sm md:text-xs transition';
+        btn.className = 'calendar-month';
         btn.textContent = m.label;
         btn.onclick = () => selectTab(btn, m.year, m.month);
         tabsContainer.appendChild(btn);
@@ -48,10 +46,8 @@
 
     // ── Selecionar aba ──────────────────────────────────────────────────────
     async function selectTab(btn, year, month) {
-        tabsContainer.querySelectorAll('button').forEach(b => {
-            b.className = 'px-4 py-2 rounded-lg bg-white/5 border border-white/5 text-gray-400 hover:bg-white/10 hover:text-white font-medium whitespace-nowrap text-sm transition';
-        });
-        btn.className = 'px-4 py-2 rounded-lg bg-white/15 border border-white/20 text-white font-semibold whitespace-nowrap text-sm transition';
+        tabsContainer.querySelectorAll('button').forEach(tab => tab.removeAttribute('aria-current'));
+        btn.setAttribute('aria-current', 'date');
 
         document.getElementById('day-detail-panel')?.remove();
         wrap.innerHTML = '<div class="p-8 text-center text-gray-500 text-sm">Carregando...</div>';
@@ -101,22 +97,21 @@
     // ── Renderizar mês ──────────────────────────────────────────────────────
     function renderMonth(date, eventsMap, holidaysMap) {
         const el = document.createElement('div');
-        el.className = 'w-full bg-brand-dark border border-white/10 rounded-xl overflow-hidden';
+        el.className = 'calendar-grid-frame';
 
         const tableWrapper = document.createElement('div');
-        tableWrapper.className = 'block w-full overflow-x-auto';
+        tableWrapper.className = 'overflow-x-auto';
+        tableWrapper.tabIndex = 0;
 
         const table = document.createElement('table');
-        table.className = 'w-full min-w-[720px] border-collapse';
+        table.className = 'calendar-grid';
+        table.setAttribute('aria-label', date.toLocaleString('pt-BR', { month: 'long', year: 'numeric' }));
 
         const thead = document.createElement('thead');
         const headerRow = document.createElement('tr');
-        headerRow.className = 'border-b border-white/10';
-        ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach((d, i) => {
+        ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].forEach(d => {
             const th = document.createElement('th');
-            th.className = (i >= 5)
-                ? 'px-1 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.05em] text-gray-500'
-                : 'px-1 py-2 text-center text-[11px] font-semibold uppercase tracking-[0.05em] text-gray-400';
+            th.scope = 'col';
             th.textContent = d;
             headerRow.appendChild(th);
         });
@@ -143,25 +138,18 @@
             const isWknd   = (cur.getDay() === 0 || cur.getDay() === 6);
 
             const td = document.createElement('td');
-            td.className = isWknd
-                ? 'h-[100px] border border-white/5 bg-white/[0.015] p-2 align-top cursor-pointer transition-colors duration-100 hover:bg-white/5'
-                : 'h-[100px] border border-white/5 p-2 align-top cursor-pointer transition-colors duration-100 hover:bg-white/5';
-            td.setAttribute('data-date', iso);
+            td.className = 'calendar-cell';
+            td.classList.toggle('calendar-weekend', isWknd);
+            td.classList.toggle('calendar-today', isToday);
+            td.dataset.date = iso;
 
-            // Número do dia
-            const dayRow = document.createElement('div');
-            dayRow.className = 'mb-[5px] flex items-start justify-between';
-
-            const numSpan = document.createElement('span');
-            if (isToday) {
-                numSpan.className = 'inline-flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-[rgb(204,204,204)] text-xs font-bold text-black';
-            } else {
-                numSpan.className = isWknd
-                    ? 'text-sm font-bold text-gray-500'
-                    : 'text-sm font-bold text-gray-200';
-            }
-            numSpan.textContent = d;
-            dayRow.appendChild(numSpan);
+            const dayButton = document.createElement('button');
+            dayButton.type = 'button';
+            dayButton.className = 'calendar-day';
+            dayButton.textContent = d;
+            dayButton.setAttribute('aria-label', cur.toLocaleDateString('pt-BR', { dateStyle: 'full' }));
+            if (isToday) dayButton.setAttribute('aria-current', 'date');
+            td.appendChild(dayButton);
 
             // Contadores
             if (evs.length > 0) {
@@ -176,35 +164,34 @@
                 }).length;
 
                 const cntWrap = document.createElement('div');
-                cntWrap.className = 'flex flex-col items-end gap-px';
+                cntWrap.className = 'calendar-counts';
 
                 if (working > 0) {
                     const w = document.createElement('span');
-                    w.className = 'cal-count whitespace-nowrap font-semibold text-green-400';
+                    w.className = 'calendar-status status-green';
                     w.textContent = working + ' trabalhando';
                     cntWrap.appendChild(w);
                 }
                 if (folga > 0) {
                     const f = document.createElement('span');
-                    f.className = 'cal-count whitespace-nowrap text-blue-400';
+                    f.className = 'calendar-status status-blue';
                     f.textContent = folga + ' sem agenda';
                     cntWrap.appendChild(f);
                 }
                 if (ausente > 0) {
                     const a = document.createElement('span');
-                    a.className = 'cal-count whitespace-nowrap text-orange-400';
+                    a.className = 'calendar-status status-orange';
                     a.textContent = ausente + ' férias/aus.';
                     cntWrap.appendChild(a);
                 }
-                dayRow.appendChild(cntWrap);
+                td.appendChild(cntWrap);
             }
-            td.appendChild(dayRow);
 
             // Feriado
             if (holiday) {
                 const hl = document.createElement('div');
-                hl.className = 'mt-0.5 overflow-hidden text-ellipsis whitespace-nowrap text-[10px] font-semibold text-red-400';
-                hl.textContent = '● ' + (holiday.name || 'Feriado');
+                hl.className = 'calendar-status status-red';
+                hl.textContent = holiday.name || 'Feriado';
                 hl.title = holiday.name || 'Feriado';
                 td.appendChild(hl);
             }
@@ -227,13 +214,12 @@
 
     function newWeekRow() {
         const tr = document.createElement('tr');
-        tr.className = 'border-b border-white/5';
         return tr;
     }
 
     function emptyCell() {
         const td = document.createElement('td');
-        td.className = 'h-[90px] border border-white/5 bg-white/[0.005]';
+        td.className = 'calendar-empty';
         return td;
     }
 
@@ -335,7 +321,7 @@
             panel.appendChild(body);
         }
 
-        const calendarSection = wrap.closest('.bg-brand-dark') || wrap.parentElement;
+        const calendarSection = wrap.closest('.dashboard-calendar') || wrap.parentElement;
         calendarSection.appendChild(panel);
 
         if (window.lucide) lucide.createIcons();
@@ -395,7 +381,7 @@
         const shiftLabels = { AGENDA: 'Agenda', FOLGA: 'Sem agenda', 'FOLGA VENDIDA': 'Folga vendida', 'FÉRIAS': 'Férias', AUSENTE: 'Ausente' };
 
         const editor = document.createElement('div');
-        editor.className = 'inline-shift-editor absolute right-0 top-[calc(100%+6px)] z-[200] min-w-[210px] rounded-[10px] border border-white/15 bg-[#1e1e1e] p-3 shadow-[0_8px_32px_rgba(0,0,0,0.7)]';
+        editor.className = 'inline-shift-editor absolute right-0 top-[calc(100%+6px)] z-[200] min-w-[210px] rounded-[10px] border border-white/15 p-3 shadow-[0_8px_32px_rgba(0,0,0,0.7)]';
         card.classList.add('z-[30]');
 
         // Cabeçalho do editor

@@ -153,7 +153,7 @@
 
             const numSpan = document.createElement('span');
             if (isToday) {
-                numSpan.className = 'inline-flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full bg-[rgb(204,204,204)] text-[11px] font-bold text-black';
+                numSpan.className = 'inline-flex h-[22px] w-[22px] flex-shrink-0 items-center justify-center rounded-full calendar-today-label text-[11px] font-bold';
             } else {
                 numSpan.className = 'text-sm md:text-lg text-gray-300 font-bold';
             }
@@ -222,12 +222,12 @@
                 : [shift || ev.note || '—'];
 
             statuses.forEach(status => {
-                let variant = 'bg-gray-600 text-gray-200';
-                if (status === 'FOLGA VENDIDA') variant = 'bg-yellow-700 text-yellow-100';
-                else if (status.includes('AGENDA')) variant = 'bg-green-800 text-green-200';
-                else if (status.includes('FOLGA')) variant = 'bg-blue-800 text-blue-200';
-                else if (status.includes('FÉRIAS') || status.includes('FERIAS')) variant = 'bg-orange-800 text-orange-200';
-                else if (status.includes('AUSENTE')) variant = 'bg-gray-600 text-gray-200';
+                let variant = 'status-neutral';
+                if (status === 'FOLGA VENDIDA') variant = 'status-yellow';
+                else if (status.includes('AGENDA')) variant = 'status-green';
+                else if (status.includes('FOLGA')) variant = 'status-blue';
+                else if (status.includes('FÉRIAS') || status.includes('FERIAS')) variant = 'status-orange';
+                else if (status.includes('AUSENTE')) variant = 'status-neutral';
 
                 const badge = document.createElement('div');
                 badge.className = `overflow-hidden whitespace-nowrap text-ellipsis rounded px-1.5 py-0.5 text-[10px] font-medium ${variant}`;

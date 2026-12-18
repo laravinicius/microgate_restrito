@@ -170,21 +170,20 @@
 
             if (evs.length > 0){
                 evs.slice(0,2).forEach(e=>{
-                    let variant = 'bg-gray-600';
                     const s = (e.shift || '').toUpperCase();
                     const statuses = s.includes('FOLGA VENDIDA')
                         ? ['AGENDA', 'FOLGA VENDIDA']
                         : [s || (e.note || '').toString().slice(0,15)];
 
                     statuses.forEach(status => {
-                        variant = 'bg-gray-600';
-                        if (status === 'FOLGA VENDIDA') variant = 'bg-yellow-500';
-                        else if (status.includes('AGENDA')) variant = 'bg-green-600';
-                        else if (status.includes('FOLGA')) variant = 'bg-blue-400';
-                        else if (status.includes('FÉRIAS') || status.includes('FERIAS') || status.includes('AUSENTE')) variant = 'bg-orange-500';
+                        let variant = 'status-neutral';
+                        if (status === 'FOLGA VENDIDA') variant = 'status-yellow';
+                        else if (status.includes('AGENDA')) variant = 'status-green';
+                        else if (status.includes('FOLGA')) variant = 'status-blue';
+                        else if (status.includes('FÉRIAS') || status.includes('FERIAS') || status.includes('AUSENTE')) variant = 'status-orange';
 
                         const badge = document.createElement('div');
-                        badge.className = `block w-full box-border truncate rounded px-1 py-0.5 text-white md:px-2 md:py-1 ${variant}`;
+                        badge.className = `block w-full box-border truncate rounded px-1 py-0.5 md:px-2 md:py-1 ${variant}`;
                         badge.textContent = status.includes('FOLGA') && !status.includes('VENDIDA') ? 'SEM AGENDA' : status;
                         list.appendChild(badge);
                     });

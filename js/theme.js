@@ -1,86 +1,54 @@
-
 (() => {
-	const STORAGE_KEY = 'microgate-theme';
-	const root = document.documentElement;
+    const STORAGE_KEY = 'microgate-theme';
+    const root = document.documentElement;
 
-	function systemPrefersDark() {
-		return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-	}
+    function getStoredTheme() {
+        try {
+            const value = localStorage.getItem(STORAGE_KEY);
+            return value === 'light' || value === 'dark' ? value : null;
+        } catch {
+            return null;
+        }
+    }
 
-	function getStoredTheme() {
-		try {
-			const value = localStorage.getItem(STORAGE_KEY);
-			return value === 'light' || value === 'dark' ? value : null;
-		} catch (error) {
-			return null;
-		}
-	}
+    function applyTheme(theme) {
+        const next = theme === 'light' ? 'light' : 'dark';
+        root.classList.remove('light', 'dark');
+        root.classList.add(next);
+        root.dataset.theme = next;
+        document.querySelectorAll('[data-set-theme]').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.setTheme === next));
+        });
+    }
 
-	function resolveInitialTheme() {
-		const stored = getStoredTheme();
-		if (stored) return stored;
-		return systemPrefersDark() ? 'dark' : 'light';
-	}
+    function setTheme(theme) {
+        applyTheme(theme);
+        try {
+            localStorage.setItem(STORAGE_KEY, root.dataset.theme);
+        } catch {
+            // O seletor continua funcionando na página sem armazenamento.
+        }
+    }
 
-	function saveTheme(theme) {
-		try {
-			localStorage.setItem(STORAGE_KEY, theme);
-		} catch (error) {
-			// Ignora erros de armazenamento (modo privado/permissoes).
-		}
-	}
+    const getTheme = () => root.dataset.theme;
+    const defaultTheme = 'dark';
+    applyTheme(getStoredTheme() ?? defaultTheme);
 
-	function applyTheme(theme) {
-		const next = theme === 'light' ? 'light' : 'dark';
-		root.classList.remove('light', 'dark');
-		root.classList.add(next);
-		root.setAttribute('data-theme', next);
-		updateToggleButton(next);
-	}
+    document.addEventListener('DOMContentLoaded', () => {
+        applyTheme(getTheme());
+        document.querySelectorAll('[data-set-theme]').forEach(button => {
+            button.addEventListener('click', () => setTheme(button.dataset.setTheme));
+        });
+    });
+    window.addEventListener('storage', event => {
+        if (event.key === STORAGE_KEY || event.key === null) {
+            applyTheme(getStoredTheme() ?? defaultTheme);
+        }
+    });
 
-	function setTheme(theme) {
-		applyTheme(theme);
-		saveTheme(theme);
-	}
-
-	function toggleTheme() {
-		const current = root.classList.contains('light') ? 'light' : 'dark';
-		setTheme(current === 'dark' ? 'light' : 'dark');
-	}
-
-	function updateToggleButton(theme) {
-		const button = document.getElementById('theme-toggle-button');
-		if (!button) return;
-
-		const isLight = theme === 'light';
-		button.setAttribute('aria-pressed', isLight ? 'true' : 'false');
-		button.setAttribute('aria-label', isLight ? 'Ativar modo escuro' : 'Ativar modo claro');
-		button.textContent = isLight ? '☾' : '☀';
-	}
-
-	function mountToggleButton() {
-		if (document.getElementById('theme-toggle-button')) return;
-
-		const button = document.createElement('button');
-		button.id = 'theme-toggle-button';
-		button.type = 'button';
-		button.className = 'theme-toggle-button';
-		button.addEventListener('click', toggleTheme);
-
-		document.body.appendChild(button);
-		updateToggleButton(root.classList.contains('light') ? 'light' : 'dark');
-	}
-
-	// Aplica o tema o mais cedo possivel para evitar flicker.
-	applyTheme(resolveInitialTheme());
-
-	document.addEventListener('DOMContentLoaded', () => {
-		mountToggleButton();
-	});
-
-	window.MicrogateTheme = {
-		setTheme,
-		toggleTheme,
-		getTheme: () => (root.classList.contains('light') ? 'light' : 'dark'),
-	};
+    window.MicrogateTheme = {
+        setTheme,
+        toggleTheme: () => setTheme(getTheme() === 'dark' ? 'light' : 'dark'),
+        getTheme,
+    };
 })();
